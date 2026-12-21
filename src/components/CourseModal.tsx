@@ -16,9 +16,11 @@ import {
   Lock,
   Wallet,
   Sliders,
-  Layers
+  Layers,
+  Brain
 } from 'lucide-react';
 import { Course } from '../types';
+import { AIExamRoomModal } from './AIExamRoomModal';
 
 interface CourseModalProps {
   course: Course | null;
@@ -39,6 +41,8 @@ export const CourseModal: React.FC<CourseModalProps> = ({
   onOpen3DEvaluation,
   isAlreadyEnrolled,
 }) => {
+  const [showAIExamRoom, setShowAIExamRoom] = useState(false);
+
   if (!isOpen || !course) return null;
 
   const isAlmostFull = course.remainingSeats <= 4;
@@ -223,6 +227,15 @@ export const CourseModal: React.FC<CourseModalProps> = ({
                 <span>الانتقال لبوابة الدفع والتحصيل الآمن (Checkout)</span>
                 <ArrowLeft className="w-4 h-4" />
               </button>
+
+              <button
+                type="button"
+                onClick={() => setShowAIExamRoom(true)}
+                className="w-full py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-cyan-700/50 font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <Brain className="w-4 h-4 text-cyan-400" />
+                <span>دخول غرفة الامتحان الآلي بالـ AI (بكود الطالب • 20 سؤال / 20 دقيقة)</span>
+              </button>
             </div>
           ) : (
             <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-700/60 text-center space-y-3">
@@ -231,27 +244,44 @@ export const CourseModal: React.FC<CourseModalProps> = ({
                 <span>أنت مسجل ومحجوز مسبقاً في هذا التكوين</span>
               </div>
               <p className="text-xs text-emerald-400/80">
-                يمكنك الاطلاع على حالة حجزك ومستحقاتك في جواز مهاراتك.
+                يمكنك الاطلاع على حالة حجزك ومستحقاتك في جواز مهاراتك، أو اجتياز الامتحان الآلي بكودك الشخصي.
               </p>
-              {onOpen3DEvaluation && (
+              <div className="flex flex-wrap items-center justify-center gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpen3DEvaluation(course);
-                  }}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+                  onClick={() => setShowAIExamRoom(true)}
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
                 >
-                  <Sliders className="w-3.5 h-3.5 text-cyan-200" />
-                  <span>إجراء التقييم ثلاثي الأبعاد للتكوين (3D Evaluation)</span>
+                  <Brain className="w-3.5 h-3.5" />
+                  <span>دخول غرفة الامتحان الآلي (20 سؤال / 20 دقيقة)</span>
                 </button>
-              )}
+                {onOpen3DEvaluation && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpen3DEvaluation(course);
+                    }}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-md transition-all"
+                  >
+                    <Sliders className="w-3.5 h-3.5 text-cyan-200" />
+                    <span>إجراء التقييم ثلاثي الأبعاد للتكوين (3D Evaluation)</span>
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
         </div>
 
       </div>
+
+      {/* AI Automated QCM Exam Room Modal */}
+      <AIExamRoomModal
+        isOpen={showAIExamRoom}
+        onClose={() => setShowAIExamRoom(false)}
+        course={course}
+      />
     </div>
   );
 };
