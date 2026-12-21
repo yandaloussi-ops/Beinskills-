@@ -106,6 +106,8 @@ export interface UserProfile {
   wallet?: SkillWallet;
 }
 
+export type EnrollmentApprovalStatus = 'pending_admin_approval' | 'approved' | 'rejected';
+
 export interface Transaction {
   id: string;
   courseId: string;
@@ -113,13 +115,21 @@ export interface Transaction {
   instructorName: string;
   payerName: string;
   payerEmail: string;
+  payerPhone?: string;
+  payerCity?: string;
   amount: number;
   currency: string;
-  platformFee: number; // 10-15% platform commission
-  instructorPayout: number;
+  platformFee: number; // 20% platform commission
+  instructorPayout: number; // 80% net instructor payout
   seatsCount: number;
   paymentType: PaymentType;
   escrowStatus: EscrowStatus;
+  enrollmentStatus?: EnrollmentApprovalStatus;
+  bankTransferRef?: string;
+  receiptReference?: string;
+  receiptFileName?: string;
+  contractSigned?: boolean;
+  engineeringApproved?: boolean;
   date: string;
 }
 

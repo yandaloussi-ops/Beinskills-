@@ -56,6 +56,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [isDone, setIsDone] = useState(false);
   const [bankTransferRef] = useState(() => 'BS-VIR-' + Math.floor(100000 + Math.random() * 900000));
   const [userTransferReceiptId, setUserTransferReceiptId] = useState('');
+  const [receiptFileName, setReceiptFileName] = useState('');
 
   if (!isOpen || !course) return null;
 
@@ -120,6 +121,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         instructorName: course.instructor.name,
         payerName: paymentType === 'b2b-group' ? `${companyName} (${payerName})` : payerName,
         payerEmail,
+        payerPhone,
+        payerCity,
         amount: finalAmount,
         currency: 'درهم',
         platformFee,
@@ -127,6 +130,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         seatsCount: seatsBooked,
         paymentType,
         escrowStatus: 'held_in_escrow',
+        enrollmentStatus: 'pending_admin_approval',
+        bankTransferRef: paymentType === 'bank-transfer' ? bankTransferRef : undefined,
+        receiptReference: userTransferReceiptId || undefined,
+        receiptFileName: receiptFileName || undefined,
+        contractSigned: true,
+        engineeringApproved: true,
         date: new Date().toISOString().replace('T', ' ').slice(0, 16),
       };
 
@@ -185,10 +194,12 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <h4 className="text-xl font-black text-white font-['Alexandria']">
-                تم التسجيل وتوقيع العقد وحجز المقعد بنجاح!
+                تم إرسال طلب التسجيل بنجاح — بانتظار موافقة الإدارة ⏳
               </h4>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                تمت المصادقة على هندسة التكوين وتوقيع عقد الالتزامات وإيداع المبلغ بأمان في الحساب الوسيط (Escrow Protected) لدورة <strong>{course.title}</strong>.
+                تم توثيق المصادقة على هندسة التكوين وتوقيع عقد الالتزامات وإرسال وصل الأداء لدورة <strong>{course.title}</strong>.
+                <br />
+                <strong className="text-amber-300">تنبيه هام:</strong> لا يُعدّ الطالب مسجلاً رسمياً في الدورة إلا بعد مراجعة الإدارة لوصل الأداء وباقي المعلومات والموافقة على الطلب في لوحة الإدارة.
               </p>
               {paymentType === 'bank-transfer' && (
                 <div className="p-4 max-w-md mx-auto rounded-2xl bg-cyan-950/40 border border-cyan-600/50 space-y-2 text-center text-xs">
@@ -196,8 +207,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <div className="text-lg font-black text-white font-mono bg-slate-900 py-1.5 rounded-xl border border-cyan-500">
                     {bankTransferRef}
                   </div>
+                  {receiptFileName && (
+                    <div className="text-[11px] text-emerald-300 font-bold">
+                      وصل الأداء المرفق: {receiptFileName} ✓
+                    </div>
+                  )}
                   <div className="text-[11px] text-slate-300 leading-relaxed">
-                    يُحفظ المبلغ لدى المنصة كوسيط مالي لتتبع سير التكوين وتقييم نتائجه، وبعد استيفاء معايير الجودة يتم تحويل صافي المستحقات (80%) للمكوّن مع احتفاظ المنصة بعمولتها (20%).
+                    بمجرد موافقة الإدارة على الوصل، يُفعَّل تسجيلك وتُحفظ الأموال لدى المنصة كوسيط مالي لتتبع سير التكوين وتقييم نتائجه قبل تحويل الصافي (80%) للمكوّن.
                   </div>
                 </div>
               )}
@@ -205,10 +221,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <button
                   type="button"
                   onClick={handleEnterTraining}
-                  className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-[#06B6D4] hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-amber-500 to-cyan-500 hover:opacity-95 text-slate-950 font-black text-sm shadow-xl transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <LogIn className="w-4 h-4" />
-                  <span>الدخول إلى التكوين الآن</span>
+                  <span>العودة للرئيسية (بانتظار موافقة الإدارة)</span>
                   <ArrowLeft className="w-4 h-4" />
                 </button>
               </div>
@@ -569,7 +585,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                   <div>
                     <label className="text-[11px] text-slate-300 block mb-1">
-                      رقم مرجع العملية من تطبيقك البنكي (اختياري للتسريع):
+                      رقم مرجع العملية من تطبيقك البنكي:
                     </label>
                     <input
                       type="text"
@@ -578,6 +594,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                       placeholder="مثال: VIR-2026-88412"
                       className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
                     />
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-slate-300 block mb-1 font-bold">
+                      إرفاق وصل الأداء البنكي (صورة أو PDF لمراجعة الإدارة):
+                    </label>
+                    <input
+                      type="file"
+                      accept="image/*,.pdf"
+                      onChange={(e) => setReceiptFileName(e.target.files?.[0]?.name || '')}
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-300 file:ml-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-cyan-600 file:text-white file:text-[11px] file:font-bold cursor-pointer"
+                    />
+                    {receiptFileName && (
+                      <span className="text-[10px] text-emerald-400 mt-1 block">✓ تم اختيار الوصل: {receiptFileName}</span>
+                    )}
                   </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
                     أدرج المرجع <strong className="text-cyan-300 font-mono">{bankTransferRef}</strong> في خانة "سبب التحويل" بتطبيقك البنكي. تلعب المنصة دور الوسيط المالي لتتبع سير التكوين وتقييم النتائج، ولا يُحوَّل المبلغ للمكوّن إلا بعد التحقق مع احتفاظ المنصة بعمولتها (20%).

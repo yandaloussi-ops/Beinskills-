@@ -88,6 +88,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   currentLang = 'ar',
 }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users' | 'finance' | 'disputes' | 'anti_fraud'>('overview');
+  const [enrollmentDecisions, setEnrollmentDecisions] = useState<Record<string, 'pending_admin_approval' | 'approved' | 'rejected'>>({});
   const [fraudTestInput, setFraudTestInput] = useState('تواصل معي على واتساب 0612345678 لتحويل المبلغ مباشرة لحسابي الشخصي');
   const [fraudAlerts, setFraudAlerts] = useState<FraudAlert[]>([
     {
@@ -694,6 +695,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                       <th className="p-3">التكوين المستهدف</th>
                       <th className="p-3">المكوّن</th>
                       <th className="p-3">الدافع ونوع الدفع</th>
+                      <th className="p-3">وصل الأداء والموافقة الإدارية</th>
                       <th className="p-3">المبلغ الإجمالي</th>
                       <th className="p-3">عمولة المنصة (20%)</th>
                       <th className="p-3">صافي المكوّن (80%)</th>
@@ -710,11 +712,60 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         <td className="p-3">
                           <div className="font-bold text-slate-200">{tx.payerName}</div>
                           <span className="text-[10px] text-slate-400 block">
+                            {tx.paymentType === 'bank-transfer' && 'تحويل بنكي مباشر (وساطة)'}
                             {tx.paymentType === 'escrow-full' && 'دفع كامل وسيط'}
                             {tx.paymentType === 'installments' && 'دفع مجزأ أسبوعي'}
                             {tx.paymentType === 'wallet' && 'محفظة مهارات'}
                             {tx.paymentType === 'b2b-group' && `حجز شركات (${tx.seatsCount} مقاعد)`}
                           </span>
+                          {tx.payerPhone && (
+                            <span className="text-[10px] text-slate-500 block font-mono">{tx.payerPhone} • {tx.payerCity || ''}</span>
+                          )}
+                        </td>
+                        <td className="p-3">
+                          {(() => {
+                            const status = enrollmentDecisions[tx.id] || tx.enrollmentStatus || 'pending_admin_approval';
+                            return (
+                              <div className="space-y-1.5 min-w-[155px]">
+                                <div className="text-[10px] text-cyan-300 font-mono">
+                                  {tx.bankTransferRef ? `مرجع: ${tx.bankTransferRef}` : `إيصال: ${tx.id}`}
+                                </div>
+                                {tx.receiptFileName && (
+                                  <div className="text-[10px] text-slate-300 truncate max-w-[150px]">📎 {tx.receiptFileName}</div>
+                                )}
+                                {status === 'pending_admin_approval' ? (
+                                  <div className="flex items-center gap-1 pt-0.5">
+                                    <button
+                                      onClick={() => {
+                                        setEnrollmentDecisions((prev) => ({ ...prev, [tx.id]: 'approved' }));
+                                        showNotification(`تمت الموافقة على وصل الأداء وتفعيل تسجيل الطالب "${tx.payerName}" رسمياً ✓`);
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      موافقة وتفعيل ✓
+                                    </button>
+                                    <button
+                                      onClick={() => {
+                                        setEnrollmentDecisions((prev) => ({ ...prev, [tx.id]: 'rejected' }));
+                                        showNotification(`تم رفض طلب تسجيل "${tx.payerName}" لعدم مطابقة الوصل`);
+                                      }}
+                                      className="px-2 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"
+                                    >
+                                      رفض ✕
+                                    </button>
+                                  </div>
+                                ) : status === 'approved' ? (
+                                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-950 text-emerald-300 border border-emerald-700">
+                                    معتمد ومسجل رسمياً ✓
+                                  </span>
+                                ) : (
+                                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-950 text-rose-300 border border-rose-700">
+                                    طلب مرفوض ✕
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          })()}
                         </td>
                         <td className="p-3 font-bold text-white">{tx.amount} درهم</td>
                         <td className="p-3 text-purple-400 font-bold">{tx.platformFee} درهم</td>
