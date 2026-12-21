@@ -41,6 +41,7 @@ import { TrustPassportCard } from './TrustPassportCard';
 import { ALL_SPECIALIZATIONS } from '../data/specializationsData';
 import { AttendanceManagerModal } from './AttendanceManagerModal';
 import { Evaluation3DModal } from './Evaluation3DModal';
+import { LiveClassroomModal } from './LiveClassroomModal';
 
 interface InstructorViewProps {
   instructorAccount: UserAccount;
@@ -91,9 +92,10 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(courses[0]?.id || null);
   const [showFullEmails, setShowFullEmails] = useState(false);
 
-  // Axis 4 Modals
+  // Axis 4 & Live Classroom Modals
   const [attendanceModalCourse, setAttendanceModalCourse] = useState<Course | null>(null);
   const [evaluation3DModalCourse, setEvaluation3DModalCourse] = useState<Course | null>(null);
+  const [liveClassroomCourse, setLiveClassroomCourse] = useState<Course | null>(null);
 
   // Mock enrolled learners per course for live management
   const [learnersByCourse, setLearnersByCourse] = useState<Record<string, EnrolledLearnerItem[]>>({
@@ -710,6 +712,15 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
 
                                 {/* Action Buttons: Smart Attendance & Privacy mask */}
                                 <div className="flex items-center gap-2 flex-wrap">
+                                  <button
+                                    type="button"
+                                    onClick={() => setLiveClassroomCourse(course)}
+                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:opacity-95 text-white text-[11px] font-bold border border-emerald-400/40 cursor-pointer shadow-md transition-all"
+                                  >
+                                    <Video className="w-3.5 h-3.5 text-white" />
+                                    <span>بدء البث الحي المدمج (عن بعد)</span>
+                                  </button>
+
                                   <button
                                     type="button"
                                     onClick={() => setAttendanceModalCourse(course)}
@@ -1398,6 +1409,16 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
             setBadgeToast(`تم تسجيل تقييمك بنجاح! بمؤشر جودة إجمالي: ${submission.overall3DScore}% 🌟`);
             setTimeout(() => setBadgeToast(null), 5000);
           }}
+        />
+      )}
+
+      {liveClassroomCourse && (
+        <LiveClassroomModal
+          isOpen={!!liveClassroomCourse}
+          onClose={() => setLiveClassroomCourse(null)}
+          course={liveClassroomCourse}
+          viewerRole="instructor"
+          viewerName={instructorAccount.name}
         />
       )}
 

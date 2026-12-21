@@ -30,7 +30,9 @@ import {
   FileText,
   AlertTriangle,
   Gavel,
-  ShieldAlert
+  ShieldAlert,
+  Video,
+  Radio
 } from 'lucide-react';
 import { 
   Course, 
@@ -45,6 +47,7 @@ import {
   FraudAlert
 } from '../types';
 import { scanForCircumvention } from '../utils/antiFraudGuard';
+import { LiveClassroomModal } from './LiveClassroomModal';
 import { getOrCreateTrustCertificate, SAMPLE_TRUST_CERTIFICATES, TRUST_TIERS_CONFIG } from '../data/trustCertificatesData';
 import { Language, translations } from '../translations';
 
@@ -87,7 +90,8 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onOpenCertificateModal,
   currentLang = 'ar',
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users' | 'finance' | 'disputes' | 'anti_fraud'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users' | 'finance' | 'disputes' | 'anti_fraud' | 'live_monitor'>('overview');
+  const [monitorLiveCourse, setMonitorLiveCourse] = useState<Course | null>(null);
   const [enrollmentDecisions, setEnrollmentDecisions] = useState<Record<string, 'pending_admin_approval' | 'approved' | 'rejected'>>({});
   const [fraudTestInput, setFraudTestInput] = useState('تواصل معي على واتساب 0612345678 لتحويل المبلغ مباشرة لحسابي الشخصي');
   const [fraudAlerts, setFraudAlerts] = useState<FraudAlert[]>([
@@ -466,6 +470,18 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           >
             <ShieldAlert className="w-3.5 h-3.5 text-red-300" />
             <span>مراقبة التلاعب والإنذارات ({fraudAlerts.filter(a => a.status === 'open').length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('live_monitor')}
+            className={`px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'live_monitor'
+                ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
+                : 'text-slate-400 hover:text-white bg-slate-900'
+            }`}
+          >
+            <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+            <span>مراقبة القاعات الحية (صوت وصورة)</span>
           </button>
         </div>
 
@@ -1637,9 +1653,82 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
             </div>
           )}
 
+          {/* TAB 6: LIVE ONLINE CLASSROOMS & AUDIO/VIDEO MONITOR */}
+          {activeTab === 'live_monitor' && (
+            <div className="space-y-4 animate-in fade-in">
+              <div className="p-4 rounded-2xl bg-emerald-950/25 border border-emerald-700/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                    <Video className="w-4 h-4 text-emerald-400" />
+                    <span>غرفة المراقبة الحية للتكوينات عن بعد (تتبع المكوّن والطلبة والمحتوى صوتاً وصورة)</span>
+                  </h4>
+                  <p className="text-[11px] text-slate-300 mt-1">
+                    جميع القاعات تعمل مدمجة داخل المنصة مع تسجيل سحابي تلقائي، واختبار يقظة عشوائي للطلبة، وإمكانية الدخول الصامت للإدارة دون مقاطعة الدرس.
+                  </p>
+                </div>
+                <span className="text-[11px] px-3 py-1 rounded-full bg-red-950 text-red-300 border border-red-700 font-bold flex items-center gap-1.5 whitespace-nowrap">
+                  <Radio className="w-3.5 h-3.5 animate-pulse" />
+                  <span>بث مباشر مسجل ({courses.slice(0, 4).length} قاعات)</span>
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {courses.slice(0, 4).map((c) => (
+                  <div key={c.id} className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-bold text-white text-xs">{c.title}</div>
+                        <div className="text-[11px] text-slate-400 mt-0.5">المكوّن: {c.instructor.name} • 100% عن بعد</div>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full bg-red-950/80 text-red-400 border border-red-800 text-[10px] font-bold flex items-center gap-1">
+                        <Radio className="w-3 h-3 animate-pulse" />
+                        <span>REC</span>
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 text-center text-[10px]">
+                      <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
+                        <span className="text-slate-400 block">الطلبة المتصلون</span>
+                        <span className="text-white font-bold text-xs">{c.currentStudents || 14} طالب</span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
+                        <span className="text-slate-400 block">مؤشر اليقظة</span>
+                        <span className="text-emerald-400 font-bold text-xs">92% ✓</span>
+                      </div>
+                      <div className="p-2 rounded-xl bg-slate-900 border border-slate-800">
+                        <span className="text-slate-400 block">التسجيل السحابي</span>
+                        <span className="text-cyan-400 font-bold text-xs">نشط 1080p</span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setMonitorLiveCourse(c)}
+                      className="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-cyan-600 hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-md"
+                    >
+                      <Eye className="w-4 h-4" />
+                      <span>دخول صامت لمراقبة القاعة (صوت وصورة)</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
         </div>
 
       </div>
+
+      {/* Admin Silent Observer Live Classroom Modal */}
+      {monitorLiveCourse && (
+        <LiveClassroomModal
+          isOpen={!!monitorLiveCourse}
+          onClose={() => setMonitorLiveCourse(null)}
+          course={monitorLiveCourse}
+          viewerRole="admin"
+          viewerName="مراقب جودة الإدارة (Admin)"
+        />
+      )}
     </div>
   );
 };
