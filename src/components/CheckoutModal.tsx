@@ -15,7 +15,14 @@ import {
   Users,
   Store,
   Receipt,
-  QrCode
+  QrCode,
+  User,
+  BookOpen,
+  Award,
+  FileSignature,
+  ArrowRight,
+  Clock,
+  LogIn
 } from 'lucide-react';
 import { Course, PaymentType, UserProfile, Transaction } from '../types';
 
@@ -34,11 +41,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   userProfile,
   onPaymentSuccess,
 }) => {
+  const [currentStep, setCurrentStep] = useState<1 | 2 | 3>(1);
   const [paymentType, setPaymentType] = useState<PaymentType>('bank-transfer');
   const [b2bSeatsCount, setB2bSeatsCount] = useState<number>(5);
   const [useWalletCashback, setUseWalletCashback] = useState<boolean>(false);
   const [payerName, setPayerName] = useState(userProfile.name);
   const [payerEmail, setPayerEmail] = useState('yassine.student@beinskills.ma');
+  const [payerPhone, setPayerPhone] = useState('');
+  const [payerCity, setPayerCity] = useState('الدار البيضاء');
+  const [engineeringApproved, setEngineeringApproved] = useState(false);
+  const [contractSigned, setContractSigned] = useState(false);
   const [companyName, setCompanyName] = useState('شركة النظم المبتكرة B2B');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDone, setIsDone] = useState(false);
@@ -121,12 +133,13 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
       onPaymentSuccess(newTx, newBalance);
       setIsProcessing(false);
       setIsDone(true);
+    }, 1000);
+  };
 
-      setTimeout(() => {
-        setIsDone(false);
-        onClose();
-      }, 2000);
-    }, 1200);
+  const handleEnterTraining = () => {
+    setIsDone(false);
+    setCurrentStep(1);
+    onClose();
   };
 
   return (
@@ -172,10 +185,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <CheckCircle2 className="w-9 h-9" />
               </div>
               <h4 className="text-xl font-black text-white font-['Alexandria']">
-                تم التحصيل المالي وحجز المقعد بنجاح!
+                تم التسجيل وتوقيع العقد وحجز المقعد بنجاح!
               </h4>
               <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                تم إيداع المبلغ بأمان في الحساب الوسيط (Escrow Protected)، وتأكيد حجزك في <strong>{course.title}</strong>. كما تم إضافة كاشباك لمكافأة محفظتك!
+                تمت المصادقة على هندسة التكوين وتوقيع عقد الالتزامات وإيداع المبلغ بأمان في الحساب الوسيط (Escrow Protected) لدورة <strong>{course.title}</strong>.
               </p>
               {paymentType === 'bank-transfer' && (
                 <div className="p-4 max-w-md mx-auto rounded-2xl bg-cyan-950/40 border border-cyan-600/50 space-y-2 text-center text-xs">
@@ -188,9 +201,52 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   </div>
                 </div>
               )}
+              <div className="pt-3">
+                <button
+                  type="button"
+                  onClick={handleEnterTraining}
+                  className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-[#06B6D4] hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black text-sm shadow-xl shadow-emerald-500/25 transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>الدخول إلى التكوين الآن</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleProcessPayment} className="space-y-5">
+
+              {/* 3-Stage Enrollment Progress Stepper */}
+              <div className="grid grid-cols-3 gap-2 p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 text-[11px]">
+                <div className={`p-2 rounded-xl flex items-center justify-center gap-1.5 font-bold transition-all ${
+                  currentStep === 1
+                    ? 'bg-[#7C3AED] text-white shadow-md'
+                    : currentStep > 1
+                    ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/60'
+                    : 'text-slate-500'
+                }`}>
+                  <User className="w-3.5 h-3.5 shrink-0" />
+                  <span>1. المعلومات الشخصية</span>
+                </div>
+                <div className={`p-2 rounded-xl flex items-center justify-center gap-1.5 font-bold transition-all ${
+                  currentStep === 2
+                    ? 'bg-[#06B6D4] text-slate-950 shadow-md'
+                    : currentStep > 2
+                    ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/60'
+                    : 'text-slate-500'
+                }`}>
+                  <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                  <span>2. هندسة التكوين</span>
+                </div>
+                <div className={`p-2 rounded-xl flex items-center justify-center gap-1.5 font-bold transition-all ${
+                  currentStep === 3
+                    ? 'bg-emerald-500 text-slate-950 shadow-md'
+                    : 'text-slate-500'
+                }`}>
+                  <FileSignature className="w-3.5 h-3.5 shrink-0" />
+                  <span>3. الأداء والعقد</span>
+                </div>
+              </div>
               
               {/* Selected Course Summary */}
               <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800 flex items-center justify-between gap-3">
@@ -212,6 +268,156 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <div className="text-sm font-black text-[#06B6D4]">{course.price} درهم</div>
                 </div>
               </div>
+
+              {/* ================= STAGE 1: PERSONAL INFORMATION ================= */}
+              {currentStep === 1 && (
+                <div className="space-y-4 animate-in fade-in">
+                  <div className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <h4 className="text-xs font-bold text-white flex items-center gap-2">
+                      <User className="w-4 h-4 text-[#7C3AED]" />
+                      <span>المرحلة الأولى: تعبئة المعلومات الشخصية للباحث عن التكوين</span>
+                    </h4>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1 font-bold">الاسم الكامل (سيظهر في الشهادة والعقد):</label>
+                        <input
+                          type="text"
+                          required
+                          value={payerName}
+                          onChange={(e) => setPayerName(e.target.value)}
+                          placeholder="الاسم والنسب الكامل"
+                          className="w-full bg-slate-900 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none focus:border-[#06B6D4]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1 font-bold">البريد الإلكتروني الشخصي:</label>
+                        <input
+                          type="email"
+                          required
+                          value={payerEmail}
+                          onChange={(e) => setPayerEmail(e.target.value)}
+                          placeholder="name@example.com"
+                          className="w-full bg-slate-900 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none focus:border-[#06B6D4]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1 font-bold">رقم الهاتف للتتبع والتأكيد:</label>
+                        <input
+                          type="tel"
+                          value={payerPhone}
+                          onChange={(e) => setPayerPhone(e.target.value)}
+                          placeholder="+212 6 XX XX XX XX"
+                          className="w-full bg-slate-900 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none focus:border-[#06B6D4]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] text-slate-300 block mb-1 font-bold">المدينة / الجهة:</label>
+                        <input
+                          type="text"
+                          value={payerCity}
+                          onChange={(e) => setPayerCity(e.target.value)}
+                          placeholder="الدار البيضاء، الرباط، طنجة..."
+                          className="w-full bg-slate-900 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none focus:border-[#06B6D4]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={!payerName.trim() || !payerEmail.trim()}
+                    onClick={() => setCurrentStep(2)}
+                    className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] to-[#06B6D4] hover:opacity-95 text-white font-black text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+                  >
+                    <span>التالي: الاطلاع على هندسة التكوين والمصادقة</span>
+                    <ArrowLeft className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
+              {/* ================= STAGE 2: TRAINING ENGINEERING & APPROVAL ================= */}
+              {currentStep === 2 && (
+                <div className="space-y-4 animate-in fade-in">
+                  <div className="p-4 rounded-2xl bg-slate-950/70 border border-cyan-800/40 space-y-4">
+                    <h4 className="text-xs font-bold text-cyan-300 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      <span>المرحلة الثانية: هندسة التكوين، المدة، نظام التقويمات، والشهادة المحصل عليها</span>
+                    </h4>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                      <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                        <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                          <Clock className="w-3 h-3 text-cyan-400" />
+                          <span>مدة التكوين:</span>
+                        </div>
+                        <div className="font-bold text-white mt-1">{course.duration || '24 ساعة تدريبية'}</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                        <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                          <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                          <span>نظام التقويمات:</span>
+                        </div>
+                        <div className="font-bold text-white mt-1">حضور ≥ 80% + تقييم 3D</div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                        <div className="text-[10px] text-slate-400 flex items-center gap-1">
+                          <Award className="w-3 h-3 text-amber-400" />
+                          <span>الشهادة المحصل عليها:</span>
+                        </div>
+                        <div className="font-bold text-white mt-1">شارة رقمية بجواز المهارات</div>
+                      </div>
+                    </div>
+
+                    <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2 text-xs">
+                      <div className="font-bold text-white">محاور وهندسة البرنامج التكويني:</div>
+                      <p className="text-[11px] text-slate-300 leading-relaxed">
+                        {course.description}
+                      </p>
+                      <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-1 pt-1">
+                        <li>التتبع الحضوري أو عن بعد عبر نظام الحضور الذكي (QR / PIN) مع إلزامية حضور 80% على الأقل.</li>
+                        <li>نظام التقويم ثلاثي الأبعاد المعتمد (تقييم المكوّن 40% • المحتوى 40% • اللوجستيك 20%).</li>
+                        <li>إصدار شهادة وشارة رقمية موثقة ومؤرخة تلقائياً في جواز مهاراتك (Skills Passport) بعد استيفاء الشروط.</li>
+                      </ul>
+                    </div>
+
+                    <label className="flex items-start gap-2.5 p-3 rounded-xl bg-cyan-950/30 border border-cyan-700/50 cursor-pointer text-xs text-white">
+                      <input
+                        type="checkbox"
+                        checked={engineeringApproved}
+                        onChange={(e) => setEngineeringApproved(e.target.checked)}
+                        className="mt-0.5 rounded accent-[#06B6D4] w-4 h-4 cursor-pointer shrink-0"
+                      />
+                      <span className="leading-relaxed">
+                        أصادق وأوافق على <strong>هندسة التكوين</strong>، مدته الزمنية، نظام التقويمات (شرط 80% حضور)، وطبيعة الشهادة/الشارة الرقمية المحصل عليها.
+                      </span>
+                    </label>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep(1)}
+                      className="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <ArrowRight className="w-4 h-4" />
+                      <span>السابق</span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!engineeringApproved}
+                      onClick={() => setCurrentStep(3)}
+                      className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-[#06B6D4] to-emerald-500 hover:opacity-95 text-slate-950 font-black text-sm shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+                    >
+                      <span>التالي: الأداء المالي وتوقيع عقد التكوين</span>
+                      <ArrowLeft className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* ================= STAGE 3: PAYMENT & CONTRACT SIGNATURE ================= */}
+              {currentStep === 3 && (
+                <div className="space-y-4 animate-in fade-in">
 
               {/* 4 Payment Types (Required explicitly by user) */}
               <div className="space-y-2">
@@ -467,78 +673,64 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 </div>
               )}
 
-              {/* Payer Details */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[11px] text-slate-300 block mb-1 font-bold">الاسم الكامل لشهادة الحجز:</label>
+              {/* Inline Training Contract Signature (Mandatory in Stage 3) */}
+              <div className="p-4 rounded-2xl bg-slate-950/90 border border-purple-700/50 space-y-3 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-purple-300 flex items-center gap-1.5">
+                    <FileSignature className="w-4 h-4" />
+                    <span>عقد التكوين الإلكتروني (التزامات الأطراف وحماية المنصة):</span>
+                  </span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-950 text-purple-300 border border-purple-800 font-bold">
+                    إلزامي قبل التأكيد
+                  </span>
+                </div>
+                <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-1 leading-relaxed">
+                  <li>المنصة مجرد وسيط تقني ومالي لتتبع سير التكوين وتقييم نتائجه، ولا تتحمل مسؤولية أي نزاع مدني أو جنائي بين المكوّن والمتدرب.</li>
+                  <li>يتحمل المكوّن وحده كامل المسؤولية العلمية والقانونية عن محتوى الدورة.</li>
+                  <li>يخضع طلب الاسترجاع الكلي أو الجزئي لمعايير وضوابط المنصة وقرارات فريق التحكيم التأديبي بها.</li>
+                  <li>يلتزم المتدرب باحترام الحضور (80% لنيل الشارة) وعدم الالتفاف أو التواصل المالي خارج المنصة.</li>
+                </ul>
+                <label className="flex items-start gap-2.5 p-2.5 rounded-xl bg-purple-950/30 border border-purple-700/40 cursor-pointer text-white">
                   <input
-                    type="text"
-                    required
-                    value={payerName}
-                    onChange={(e) => setPayerName(e.target.value)}
-                    className="w-full bg-slate-950 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none"
+                    type="checkbox"
+                    checked={contractSigned}
+                    onChange={(e) => setContractSigned(e.target.checked)}
+                    className="mt-0.5 rounded accent-[#7C3AED] w-4 h-4 cursor-pointer shrink-0"
                   />
-                </div>
-                <div>
-                  <label className="text-[11px] text-slate-300 block mb-1 font-bold">البريد الإلكتروني للإيصال والضمان:</label>
-                  <input
-                    type="email"
-                    required
-                    value={payerEmail}
-                    onChange={(e) => setPayerEmail(e.target.value)}
-                    className="w-full bg-slate-950 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Final Invoice Summary */}
-              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2 text-xs">
-                <div className="flex justify-between text-slate-400">
-                  <span>المبلغ الإجمالي للمقاعد ({seatsBooked} مقعد)</span>
-                  <span>{basePrice * seatsBooked} درهم</span>
-                </div>
-
-                {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-400">
-                    <span>خصم مطبق (شركات / محفظة)</span>
-                    <span>-{discountAmount} درهم</span>
-                  </div>
-                )}
-
-                {walletDeductionApplied > 0 && (
-                  <div className="flex justify-between text-amber-400">
-                    <span>خصم رصيد كاشباك المحفظة</span>
-                    <span>-{walletDeductionApplied} درهم</span>
-                  </div>
-                )}
-
-                <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-sm font-black text-white">
-                  <span>المبلغ المستحق الآن للدفع:</span>
-                  <span className="text-lg text-[#06B6D4] font-black">{finalAmount} درهم</span>
-                </div>
-
-                <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1">
-                  <span>حماية الضمان الوسيط: 100% Escrow Protected</span>
-                  <span className="text-emerald-400 font-semibold">ستكسب +{Math.round(finalAmount * 0.05)} درهم كاشباك فوري</span>
-                </div>
+                  <span className="text-[11px] leading-relaxed">
+                    أوقّع إلكترونياً بصفتي <strong>{payerName}</strong> على عقد التكوين وأوافق على كافة التزامات الأطراف وشروط الوساطة المالية.
+                  </span>
+                </label>
               </div>
 
               {/* Submit Payment CTA */}
-              <button
-                type="submit"
-                disabled={isProcessing}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#06B6D4] hover:from-[#6D28D9] hover:to-[#0891B2] text-white font-black text-sm shadow-xl shadow-[#7C3AED]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <span>جاري تأكيد التحصيل والإيداع في الحساب الوسيط...</span>
-                ) : (
-                  <>
-                    <Lock className="w-4 h-4" />
-                    <span>تأكيد الدفع ({finalAmount} درهم) وحجز المقاعد الآن</span>
-                    <ArrowLeft className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep(2)}
+                  className="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                  <span>السابق</span>
+                </button>
+                <button
+                  type="submit"
+                  disabled={isProcessing || !contractSigned}
+                  className="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#06B6D4] hover:from-[#6D28D9] hover:to-[#0891B2] text-white font-black text-sm shadow-xl shadow-[#7C3AED]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40"
+                >
+                  {isProcessing ? (
+                    <span>جاري توثيق العقد والإيداع في الحساب الوسيط...</span>
+                  ) : (
+                    <>
+                      <Lock className="w-4 h-4" />
+                      <span>توقيع العقد وتأكيد الأداء ({finalAmount} درهم)</span>
+                      <ArrowLeft className="w-4 h-4" />
+                    </>
+                  )}
+                </button>
+              </div>
+              </div>
+              )}
 
             </form>
           )}
