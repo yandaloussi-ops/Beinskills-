@@ -172,6 +172,10 @@ export const translations = {
     escrow_tranche_3: 'الدفعة الثالثة (40%): ختام التكوين وإصدار الشارات + 48h أمان',
     escrow_bank_transfer: 'التحويل البنكي المباشر عبر التطبيقات البنكية (وساطة مالية مؤمّنة)',
     escrow_dispute_desk: 'مكتب التحكيم وفض النزاعات والضمان البنكي',
+    anti_fraud_tab: 'مراقبة التلاعب والإنذارات التأديبية',
+    anti_fraud_title: 'نظام الحماية من التلاعب والالتفاف خارج المنصة (Anti-Fraud)',
+    anti_fraud_blocked_msg: 'تم حجب المحتوى تلقائياً لمخالفته سياسة منع التواصل أو الدفع خارج المنصة.',
+    anti_fraud_disciplinary_notice: 'العقوبات والقرارات المتخذة هنا ذات طبيعة تأديبية داخلية فقط ولا علاقة لها بأي نزاع قضائي.',
   },
 
   en: {
@@ -331,6 +335,10 @@ export const translations = {
     escrow_tranche_3: 'Tranche 3 (40%): Course Completion, Badges Issued & 48h Safety Buffer',
     escrow_bank_transfer: 'Direct Bank Transfer via Banking Apps (Secured Financial Intermediary)',
     escrow_dispute_desk: 'Escrow Dispute Arbitration & Refund Desk',
+    anti_fraud_tab: 'Anti-Fraud & Risk Monitor',
+    anti_fraud_title: 'Anti-Fraud & Off-Platform Circumvention Shield',
+    anti_fraud_blocked_msg: 'Content was automatically blocked for violating off-platform contact or payment rules.',
+    anti_fraud_disciplinary_notice: 'All platform sanctions are strictly internal disciplinary measures independent of judicial proceedings.',
   },
 
   fr: {
@@ -490,6 +498,10 @@ export const translations = {
     escrow_tranche_3: 'Tranche 3 (40%) : Fin du cours, badges délivrés et réserve de sécurité 48h',
     escrow_bank_transfer: 'Virement bancaire direct via applications bancaires (Intermédiation sécurisée)',
     escrow_dispute_desk: 'Bureau d’arbitrage des litiges et remboursements sous séquestre',
+    anti_fraud_tab: 'Anti-Fraude & Discipline',
+    anti_fraud_title: 'Bouclier Anti-Fraude et Anti-Contournement',
+    anti_fraud_blocked_msg: 'Contenu bloqué automatiquement pour tentative de contact ou paiement hors plateforme.',
+    anti_fraud_disciplinary_notice: 'Les sanctions prises par la plateforme sont purement disciplinaires et distinctes de tout litige judiciaire.',
   },
 
   es: {
@@ -649,5 +661,9 @@ export const translations = {
     escrow_tranche_3: 'Tramo 3 (40%): Conclusión del curso, insignias emitidas y margen de seguridad 48h',
     escrow_bank_transfer: 'Transferencia bancaria directa vía apps bancarias (Intermediación segura)',
     escrow_dispute_desk: 'Mesa de arbitraje de disputas y reembolsos en garantía Escrow',
+    anti_fraud_tab: 'Antifraude y Disciplina',
+    anti_fraud_title: 'Escudo Antifraude y Prevención de Evasión',
+    anti_fraud_blocked_msg: 'Contenido bloqueado automáticamente por intentar contacto o pago fuera de la plataforma.',
+    anti_fraud_disciplinary_notice: 'Las sanciones de la plataforma son estrictamente disciplinarias e independientes de procesos judiciales.',
   },
 };

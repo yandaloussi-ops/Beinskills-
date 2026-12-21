@@ -239,4 +239,28 @@ export interface EscrowDispute {
   resolvedAt?: string;
 }
 
+// ==========================================
+// AXIS 5: ANTI-FRAUD & ANTI-CIRCUMVENTION TYPES
+// ==========================================
+
+export type FraudAlertSeverity = 'low' | 'medium' | 'high' | 'critical';
+export type FraudAlertCategory =
+  | 'off_platform_contact'
+  | 'attendance_spoofing'
+  | 'fake_review_attempt'
+  | 'external_payment_solicitation';
+
+export interface FraudAlert {
+  id: string;
+  userId: string;
+  userName: string;
+  userRole: UserAccountRole;
+  category: FraudAlertCategory;
+  severity: FraudAlertSeverity;
+  detectedContent: string;
+  timestamp: string;
+  status: 'open' | 'warned' | 'escrow_frozen' | 'banned' | 'dismissed';
+  disciplinaryActionNote?: string;
+}
+
 

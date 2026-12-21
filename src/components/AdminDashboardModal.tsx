@@ -29,7 +29,8 @@ import {
   Scale,
   FileText,
   AlertTriangle,
-  Gavel
+  Gavel,
+  ShieldAlert
 } from 'lucide-react';
 import { 
   Course, 
@@ -40,8 +41,10 @@ import {
   CourseApprovalStatus,
   TrustCertificateTier,
   TrustCertificate,
-  EscrowDispute
+  EscrowDispute,
+  FraudAlert
 } from '../types';
+import { scanForCircumvention } from '../utils/antiFraudGuard';
 import { getOrCreateTrustCertificate, SAMPLE_TRUST_CERTIFICATES, TRUST_TIERS_CONFIG } from '../data/trustCertificatesData';
 import { Language, translations } from '../translations';
 
@@ -84,7 +87,44 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
   onOpenCertificateModal,
   currentLang = 'ar',
 }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users' | 'finance' | 'disputes'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users' | 'finance' | 'disputes' | 'anti_fraud'>('overview');
+  const [fraudTestInput, setFraudTestInput] = useState('تواصل معي على واتساب 0612345678 لتحويل المبلغ مباشرة لحسابي الشخصي');
+  const [fraudAlerts, setFraudAlerts] = useState<FraudAlert[]>([
+    {
+      id: 'FRD-2026-01',
+      userId: 'USR-INS-09',
+      userName: 'أ. كريم العلمي (مكوّن)',
+      userRole: 'instructor',
+      category: 'external_payment_solicitation',
+      severity: 'critical',
+      detectedContent: 'محاولة إرسال رقم RIB شخصي ورابط واتساب لمتدربين لتجاوز وساطة المنصة وعمولة 20%.',
+      timestamp: '2026-12-21 18:40',
+      status: 'open',
+    },
+    {
+      id: 'FRD-2026-02',
+      userId: 'USR-STD-44',
+      userName: 'سفيان بنعلي (متدرب)',
+      userRole: 'student',
+      category: 'attendance_spoofing',
+      severity: 'high',
+      detectedContent: 'رصد تسجيل حضور لـ 3 حسابات مختلفة عبر نفس الجهاز (DEV-4A9F12) خلال دقيقتين بمسح رمز QR.',
+      timestamp: '2026-12-21 16:15',
+      status: 'open',
+    },
+    {
+      id: 'FRD-2026-03',
+      userId: 'USR-STD-71',
+      userName: 'مهدي التازي (متدرب)',
+      userRole: 'student',
+      category: 'fake_review_attempt',
+      severity: 'medium',
+      detectedContent: 'محاولة نشر تقييم سلبي كيدي لدورة لم يستوفِ فيها المتدرب عتبة الحضور الدنيا (نسبة الحضور: 10%).',
+      timestamp: '2026-12-20 21:05',
+      status: 'warned',
+      disciplinaryActionNote: 'تم حجب التقييم تلقائياً وتوجيه تنبيه أولي للمستخدم.',
+    },
+  ]);
   const [showAddCourseForm, setShowAddCourseForm] = useState(false);
   const [courseSearch, setCourseSearch] = useState('');
   const [userSearch, setUserSearch] = useState('');
@@ -413,6 +453,18 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           >
             <Scale className="w-3.5 h-3.5 text-rose-300" />
             <span>مكتب تحكيم النزاعات والاسترجاع ({disputes.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('anti_fraud')}
+            className={`px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'anti_fraud'
+                ? 'bg-red-600 text-white shadow-md font-bold'
+                : 'text-slate-400 hover:text-white bg-slate-900'
+            }`}
+          >
+            <ShieldAlert className="w-3.5 h-3.5 text-red-300" />
+            <span>مراقبة التلاعب والإنذارات ({fraudAlerts.filter(a => a.status === 'open').length})</span>
           </button>
         </div>
 
@@ -1357,6 +1409,179 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                     })}
                   </tbody>
                 </table>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 5: ANTI-FRAUD & DISCIPLINARY MONITOR (AXIS 5) */}
+          {activeTab === 'anti_fraud' && (
+            <div className="space-y-5 animate-in fade-in">
+              <div className="p-4 rounded-2xl bg-red-950/25 border border-red-800/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-bold text-white flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-red-400" />
+                    <span>نظام الحماية من التلاعب والالتفاف خارج المنصة (Anti-Fraud Shield)</span>
+                  </h4>
+                  <p className="text-[11px] text-slate-300 mt-1">
+                    تنبيه قانوني (البند 4): جميع العقوبات والقرارات المتخذة هنا ذات طبيعة تأديبية داخلية فقط، ولا علاقة لها بأي نزاع قضائي مدني أو جنائي.
+                  </p>
+                </div>
+                <span className="text-[11px] px-3 py-1 rounded-full bg-red-950 text-red-300 border border-red-700 font-bold whitespace-nowrap">
+                  إنذارات مفتوحة: {fraudAlerts.filter((a) => a.status === 'open').length}
+                </span>
+              </div>
+
+              {/* Live Anti-Circumvention Filter Tester */}
+              <div className="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-3">
+                <div className="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4" />
+                  <span>اختبار فوري لفلتر منع الالتفاف وتبادل الهواتف والروابط الخارجية:</span>
+                </div>
+                <input
+                  type="text"
+                  value={fraudTestInput}
+                  onChange={(e) => setFraudTestInput(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+                {(() => {
+                  const res = scanForCircumvention(fraudTestInput);
+                  return (
+                    <div className={`p-3 rounded-xl border text-xs space-y-1.5 ${
+                      res.isViolation
+                        ? 'bg-red-950/30 border-red-700/50 text-red-200'
+                        : 'bg-emerald-950/30 border-emerald-700/50 text-emerald-200'
+                    }`}>
+                      <div className="flex items-center justify-between font-bold">
+                        <span>{res.isViolation ? '⚠️ تم رصد محاولة التفاف وحجب النص تلقائياً!' : '✓ النص سليم ومطابق لشروط المنصة'}</span>
+                        <span className="font-mono">مؤشر الخطر: {res.riskScore}%</span>
+                      </div>
+                      {res.isViolation && (
+                        <>
+                          <div className="text-[11px] text-slate-300">
+                            النص بعد التنقية التلقائية: <span className="text-white font-mono">{res.sanitizedText}</span>
+                          </div>
+                          <ul className="list-disc list-inside text-[10px] text-red-300">
+                            {res.violations.map((v, idx) => <li key={idx}>{v}</li>)}
+                          </ul>
+                        </>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* Fraud Alerts List with Disciplinary Actions */}
+              <div className="space-y-3">
+                {fraudAlerts.map((alert) => (
+                  <div key={alert.id} className="p-4 rounded-2xl bg-slate-950/70 border border-slate-800 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold uppercase ${
+                          alert.severity === 'critical'
+                            ? 'bg-red-600 text-white'
+                            : alert.severity === 'high'
+                            ? 'bg-amber-600 text-slate-950'
+                            : 'bg-slate-700 text-slate-200'
+                        }`}>
+                          {alert.severity === 'critical' ? 'خطر حرج' : alert.severity === 'high' ? 'خطر مرتفع' : 'متوسط'}
+                        </span>
+                        <span className="font-bold text-white text-xs">{alert.userName}</span>
+                        <span className="text-[10px] text-slate-400 font-mono">{alert.id} • {alert.timestamp}</span>
+                      </div>
+                      <span className={`text-[10px] px-2.5 py-0.5 rounded-full border font-bold ${
+                        alert.status === 'open'
+                          ? 'bg-red-950/60 text-red-300 border-red-700'
+                          : alert.status === 'banned'
+                          ? 'bg-slate-900 text-rose-400 border-rose-800'
+                          : alert.status === 'escrow_frozen'
+                          ? 'bg-amber-950/60 text-amber-300 border-amber-700'
+                          : 'bg-emerald-950/60 text-emerald-300 border-emerald-700'
+                      }`}>
+                        {alert.status === 'open'
+                          ? 'قيد المراجعة التأديبية'
+                          : alert.status === 'warned'
+                          ? 'تم توجيه إنذار رسمي'
+                          : alert.status === 'escrow_frozen'
+                          ? 'تم تجميد الضمان مؤقتاً'
+                          : alert.status === 'banned'
+                          ? 'حساب محظور تأديبياً'
+                          : 'تم إغلاق البلاغ'}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-slate-300 leading-relaxed">{alert.detectedContent}</p>
+
+                    {alert.disciplinaryActionNote && (
+                      <div className="text-[11px] text-cyan-300 bg-cyan-950/30 border border-cyan-800/40 px-3 py-1.5 rounded-xl">
+                        الإجراء المتخذ: {alert.disciplinaryActionNote}
+                      </div>
+                    )}
+
+                    {alert.status === 'open' && (
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        <button
+                          onClick={() => {
+                            setFraudAlerts((prev) =>
+                              prev.map((a) =>
+                                a.id === alert.id
+                                  ? { ...a, status: 'warned', disciplinaryActionNote: 'تم توجيه إنذار تأديبي رسمي وتسجيله في الملف.' }
+                                  : a
+                              )
+                            );
+                            showNotification(`تم توجيه إنذار تأديبي رسمي إلى ${alert.userName}`);
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-600/40 text-[11px] font-bold cursor-pointer"
+                        >
+                          توجيه إنذار رسمي
+                        </button>
+                        <button
+                          onClick={() => {
+                            setFraudAlerts((prev) =>
+                              prev.map((a) =>
+                                a.id === alert.id
+                                  ? { ...a, status: 'escrow_frozen', disciplinaryActionNote: 'تم تجميد تحويلات الضمان المالي (Escrow) مؤقتاً لحين التحقيق.' }
+                                  : a
+                              )
+                            );
+                            showNotification(`تم تجميد الضمان المالي مؤقتاً لحساب ${alert.userName}`);
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-orange-600/20 hover:bg-orange-600/30 text-orange-300 border border-orange-600/40 text-[11px] font-bold cursor-pointer"
+                        >
+                          تجميد الضمان مؤقتاً
+                        </button>
+                        <button
+                          onClick={() => {
+                            setFraudAlerts((prev) =>
+                              prev.map((a) =>
+                                a.id === alert.id
+                                  ? { ...a, status: 'banned', disciplinaryActionNote: 'تم حظر الحساب تأديبياً لمخالفة سياسة الوساطة ومنع التلاعب.' }
+                                  : a
+                              )
+                            );
+                            showNotification(`تم حظر حساب ${alert.userName} تأديبياً`);
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-[11px] font-bold cursor-pointer"
+                        >
+                          حظر الحساب تأديبياً
+                        </button>
+                        <button
+                          onClick={() => {
+                            setFraudAlerts((prev) =>
+                              prev.map((a) =>
+                                a.id === alert.id
+                                  ? { ...a, status: 'dismissed', disciplinaryActionNote: 'تم فحص البلاغ وإغلاقه لعدم ثبوت مخالفة.' }
+                                  : a
+                              )
+                            );
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold cursor-pointer"
+                        >
+                          إغلاق / سليم
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           )}
