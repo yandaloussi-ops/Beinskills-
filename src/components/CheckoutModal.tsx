@@ -34,7 +34,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   userProfile,
   onPaymentSuccess,
 }) => {
-  const [paymentType, setPaymentType] = useState<PaymentType>('escrow-full');
+  const [paymentType, setPaymentType] = useState<PaymentType>('bank-transfer');
   const [b2bSeatsCount, setB2bSeatsCount] = useState<number>(5);
   const [useWalletCashback, setUseWalletCashback] = useState<boolean>(false);
   const [payerName, setPayerName] = useState(userProfile.name);
@@ -42,7 +42,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [companyName, setCompanyName] = useState('شركة النظم المبتكرة B2B');
   const [isProcessing, setIsProcessing] = useState(false);
   const [isDone, setIsDone] = useState(false);
-  const [agencyVoucherCode] = useState(() => 'CP-' + Math.floor(100000 + Math.random() * 900000));
+  const [bankTransferRef] = useState(() => 'BS-VIR-' + Math.floor(100000 + Math.random() * 900000));
+  const [userTransferReceiptId, setUserTransferReceiptId] = useState('');
 
   if (!isOpen || !course) return null;
 
@@ -69,8 +70,8 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     const deductible = Math.min(walletBalance, basePrice);
     discountAmount = deductible;
     finalAmount = Math.max(0, basePrice - deductible);
-  } else if (paymentType === 'agency-cash') {
-    // Agency cash: full amount via voucher code
+  } else if (paymentType === 'bank-transfer') {
+    // Direct bank transfer via banking apps to platform intermediary RIB
     finalAmount = basePrice;
   }
 
@@ -176,14 +177,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
               <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
                 تم إيداع المبلغ بأمان في الحساب الوسيط (Escrow Protected)، وتأكيد حجزك في <strong>{course.title}</strong>. كما تم إضافة كاشباك لمكافأة محفظتك!
               </p>
-              {paymentType === 'agency-cash' && (
-                <div className="p-4 max-w-sm mx-auto rounded-2xl bg-amber-950/40 border border-amber-600/50 space-y-2 text-center text-xs">
-                  <div className="text-[11px] text-amber-300 font-bold">وصل السداد النقدي بالوكالات:</div>
-                  <div className="text-xl font-black text-white font-mono bg-slate-900 py-1.5 rounded-xl border border-amber-500">
-                    {agencyVoucherCode}
+              {paymentType === 'bank-transfer' && (
+                <div className="p-4 max-w-md mx-auto rounded-2xl bg-cyan-950/40 border border-cyan-600/50 space-y-2 text-center text-xs">
+                  <div className="text-[11px] text-cyan-300 font-bold">مرجع التحويل البنكي المباشر (حساب الوساطة المالية):</div>
+                  <div className="text-lg font-black text-white font-mono bg-slate-900 py-1.5 rounded-xl border border-cyan-500">
+                    {bankTransferRef}
                   </div>
-                  <div className="text-[11px] text-slate-300">
-                    سدد الرسوم نقداً لدى أي وكالة <strong>CashPlus / Wafacash</strong> خلال 48 ساعة لتفعيل المقعد نهائياً.
+                  <div className="text-[11px] text-slate-300 leading-relaxed">
+                    يُحفظ المبلغ لدى المنصة كوسيط مالي لتتبع سير التكوين وتقييم نتائجه، وبعد استيفاء معايير الجودة يتم تحويل صافي المستحقات (80%) للمكوّن مع احتفاظ المنصة بعمولتها (20%).
                   </div>
                 </div>
               )}
@@ -312,46 +313,68 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     </p>
                   </div>
 
-                  {/* Option E: الدفع نقداً بالوكالات المعتمدة (CashPlus / Wafacash) */}
+                  {/* Option E: التحويل البنكي المباشر عبر التطبيقات البنكية */}
                   <div
-                    onClick={() => setPaymentType('agency-cash')}
+                    onClick={() => setPaymentType('bank-transfer')}
                     className={`p-3.5 rounded-2xl border cursor-pointer transition-all sm:col-span-2 ${
-                      paymentType === 'agency-cash'
-                        ? 'bg-gradient-to-r from-amber-600/20 via-orange-600/20 to-teal-600/20 border-amber-400 text-white shadow-md'
+                      paymentType === 'bank-transfer'
+                        ? 'bg-gradient-to-r from-cyan-600/20 via-teal-600/20 to-emerald-600/20 border-cyan-400 text-white shadow-md'
                         : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <Store className="w-4 h-4 text-amber-400" />
-                        <span>الأداء نقداً بالوكالات (CashPlus / Wafacash / Barid Cash)</span>
+                        <Building2 className="w-4 h-4 text-cyan-400" />
+                        <span>التحويل البنكي المباشر عبر التطبيقات البنكية (الوسيط المالي)</span>
                       </span>
-                      <span className="text-[10px] bg-amber-950 text-amber-300 px-2 py-0.5 rounded font-bold border border-amber-700">
-                        سداد فوري محلي
+                      <span className="text-[10px] bg-cyan-950 text-cyan-300 px-2 py-0.5 rounded font-bold border border-cyan-700">
+                        موصى به ومعتمد
                       </span>
                     </div>
                     <p className="text-[11px] text-slate-400 mt-1">
-                      توليد وصل أداء فوري به رمز مرجعي وباركود للسداد نقداً في أكثر من 4,000 وكالة بالمغرب، مع حجز فوري للمقعد في الضمان.
+                      حوّل المبلغ مباشرة من تطبيقك البنكي إلى الحساب الوسيط للمنصة. تتولى المنصة تتبع التكوين وتقييم النتائج ثم تحويل المستحقات للمكوّن بعد خصم عمولتها (20%).
                     </p>
                   </div>
 
                 </div>
               </div>
 
-              {/* Sub-inputs if Agency Cash is chosen */}
-              {paymentType === 'agency-cash' && (
-                <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-600/40 space-y-2.5 animate-in fade-in">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+              {/* Sub-inputs if Direct Bank Transfer is chosen */}
+              {paymentType === 'bank-transfer' && (
+                <div className="p-4 rounded-2xl bg-cyan-950/20 border border-cyan-600/40 space-y-3 animate-in fade-in">
+                  <div className="flex items-center justify-between flex-wrap gap-2">
+                    <span className="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
                       <Receipt className="w-4 h-4" />
-                      <span>رمز السداد المرجعي المخصص لك بالوكالة:</span>
+                      <span>بيانات الحساب البنكي الوسيط للمنصة (BeInSkills Escrow):</span>
                     </span>
-                    <span className="font-mono font-black text-sm text-white bg-slate-900 px-3 py-1 rounded-xl border border-amber-500/50">
-                      {agencyVoucherCode}
+                    <span className="font-mono font-black text-xs text-white bg-slate-900 px-3 py-1 rounded-xl border border-cyan-500/50">
+                      المرجع: {bankTransferRef}
                     </span>
                   </div>
+                  <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-1.5 text-xs">
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">اسم المستفيد:</span>
+                      <span className="text-white font-bold">BeInSkills Platform (حساب الوساطة المالية)</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-slate-400">رقم الحساب البنكي (RIB):</span>
+                      <span className="text-cyan-300 font-mono font-bold tracking-wider">230 780 00991122334455 66 01</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-[11px] text-slate-300 block mb-1">
+                      رقم مرجع العملية من تطبيقك البنكي (اختياري للتسريع):
+                    </label>
+                    <input
+                      type="text"
+                      value={userTransferReceiptId}
+                      onChange={(e) => setUserTransferReceiptId(e.target.value)}
+                      placeholder="مثال: VIR-2026-88412"
+                      className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:border-cyan-400"
+                    />
+                  </div>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
-                    أظهر هذا الرمز في أي وكالة <strong>CashPlus أو Wafacash</strong> مع اسمك لسداد الرسوم. تودع الأموال مباشرة في حساب Escrow الوسيط ويصلك تأكيد الحجز برسالة SMS وبريد إلكتروني فوري.
+                    أدرج المرجع <strong className="text-cyan-300 font-mono">{bankTransferRef}</strong> في خانة "سبب التحويل" بتطبيقك البنكي. تلعب المنصة دور الوسيط المالي لتتبع سير التكوين وتقييم النتائج، ولا يُحوَّل المبلغ للمكوّن إلا بعد التحقق مع احتفاظ المنصة بعمولتها (20%).
                   </p>
                 </div>
               )}

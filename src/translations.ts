@@ -170,7 +170,7 @@ export const translations = {
     escrow_tranche_1: 'الدفعة الأولى (25%): عند انطلاق الدورة وتأكيد أول حصة',
     escrow_tranche_2: 'الدفعة الثانية (35%): عند إنجاز 50% من الساعات التدريبية',
     escrow_tranche_3: 'الدفعة الثالثة (40%): ختام التكوين وإصدار الشارات + 48h أمان',
-    escrow_agency_cash: 'الأداء نقداً بوكالات الأداء المعتمدة (CashPlus / Wafacash / Barid Cash)',
+    escrow_bank_transfer: 'التحويل البنكي المباشر عبر التطبيقات البنكية (وساطة مالية مؤمّنة)',
     escrow_dispute_desk: 'مكتب التحكيم وفض النزاعات والضمان البنكي',
   },
 
@@ -329,7 +329,7 @@ export const translations = {
     escrow_tranche_1: 'Tranche 1 (25%): Course Kickoff & Session 1 Attendance Verification',
     escrow_tranche_2: 'Tranche 2 (35%): 50% Training Hours Completion & Progress Check',
     escrow_tranche_3: 'Tranche 3 (40%): Course Completion, Badges Issued & 48h Safety Buffer',
-    escrow_agency_cash: 'Cash Payment at Authorized Partner Agencies (CashPlus / Wafacash / Barid Cash)',
+    escrow_bank_transfer: 'Direct Bank Transfer via Banking Apps (Secured Financial Intermediary)',
     escrow_dispute_desk: 'Escrow Dispute Arbitration & Refund Desk',
   },
 
@@ -488,7 +488,7 @@ export const translations = {
     escrow_tranche_1: 'Tranche 1 (25%) : Démarrage de la session et présence séance 1 vérifiée',
     escrow_tranche_2: 'Tranche 2 (35%) : 50% des heures de cours effectuées et validées',
     escrow_tranche_3: 'Tranche 3 (40%) : Fin du cours, badges délivrés et réserve de sécurité 48h',
-    escrow_agency_cash: 'Paiement en espèces dans les agences partenaires (CashPlus / Wafacash / Barid Cash)',
+    escrow_bank_transfer: 'Virement bancaire direct via applications bancaires (Intermédiation sécurisée)',
     escrow_dispute_desk: 'Bureau d’arbitrage des litiges et remboursements sous séquestre',
   },
 
@@ -647,7 +647,7 @@ export const translations = {
     escrow_tranche_1: 'Tramo 1 (25%): Inicio de la formación y asistencia verificada a la 1ª sesión',
     escrow_tranche_2: 'Tramo 2 (35%): 50% de las horas lectivas completadas y progreso validado',
     escrow_tranche_3: 'Tramo 3 (40%): Conclusión del curso, insignias emitidas y margen de seguridad 48h',
-    escrow_agency_cash: 'Pago en efectivo en agencias colaboradoras (CashPlus / Wafacash / Barid Cash)',
+    escrow_bank_transfer: 'Transferencia bancaria directa vía apps bancarias (Intermediación segura)',
     escrow_dispute_desk: 'Mesa de arbitraje de disputas y reembolsos en garantía Escrow',
   },
 };

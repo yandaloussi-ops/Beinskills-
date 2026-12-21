@@ -1,7 +1,7 @@
 export type CourseMode = 'remote' | 'in-person';
 export type CourseApprovalStatus = 'approved' | 'pending' | 'rejected';
 export type ActiveViewRole = 'student' | 'instructor' | 'admin';
-export type PaymentType = 'escrow-full' | 'installments' | 'wallet' | 'b2b-group' | 'agency-cash';
+export type PaymentType = 'escrow-full' | 'installments' | 'wallet' | 'b2b-group' | 'bank-transfer';
 export type EscrowStatus = 'held_in_escrow' | 'released' | 'refunded';
 export type UserAccountRole = 'student' | 'instructor' | 'institute_b2b';
 export type UserAccountStatus = 'active' | 'suspended' | 'blocked';
