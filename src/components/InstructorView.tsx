@@ -33,7 +33,8 @@ import {
   Layers,
   Sliders,
   Laptop,
-  AlertTriangle
+  AlertTriangle,
+  MessageSquare
 } from 'lucide-react';
 import { Course, Transaction, TrustCertificate, UserAccount, EscrowTranche } from '../types';
 import { Language, translations } from '../translations';
@@ -42,6 +43,7 @@ import { ALL_SPECIALIZATIONS } from '../data/specializationsData';
 import { AttendanceManagerModal } from './AttendanceManagerModal';
 import { Evaluation3DModal } from './Evaluation3DModal';
 import { LiveClassroomModal } from './LiveClassroomModal';
+import { CommunicationsHubModal } from './CommunicationsHubModal';
 
 interface InstructorViewProps {
   instructorAccount: UserAccount;
@@ -96,6 +98,7 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
   const [attendanceModalCourse, setAttendanceModalCourse] = useState<Course | null>(null);
   const [evaluation3DModalCourse, setEvaluation3DModalCourse] = useState<Course | null>(null);
   const [liveClassroomCourse, setLiveClassroomCourse] = useState<Course | null>(null);
+  const [showCommsHub, setShowCommsHub] = useState(false);
 
   // Mock enrolled learners per course for live management
   const [learnersByCourse, setLearnersByCourse] = useState<Record<string, EnrolledLearnerItem[]>>({
@@ -454,6 +457,17 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
           >
             <Lock className="w-3.5 h-3.5 text-emerald-400" />
             <span>الوضعية المحاسباتية والـ Escrow الخاصة بك (خاص ومحمي)</span>
+          </button>
+        )}
+
+        {!isPublicView && (
+          <button
+            type="button"
+            onClick={() => setShowCommsHub(true)}
+            className="px-4 py-2 rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap bg-slate-900 text-cyan-300 hover:bg-cyan-950/60 border border-cyan-700/40"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>مركز التواصل مع الإدارة والطلبة</span>
           </button>
         )}
       </div>
@@ -1421,6 +1435,13 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
           viewerName={instructorAccount.name}
         />
       )}
+
+      <CommunicationsHubModal
+        isOpen={showCommsHub}
+        onClose={() => setShowCommsHub(false)}
+        userRole="instructor"
+        userName={instructorAccount.name}
+      />
 
     </div>
   );

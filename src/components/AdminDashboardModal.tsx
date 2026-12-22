@@ -32,7 +32,8 @@ import {
   Gavel,
   ShieldAlert,
   Video,
-  Radio
+  Radio,
+  MessageSquare
 } from 'lucide-react';
 import { 
   Course, 
@@ -48,6 +49,7 @@ import {
 } from '../types';
 import { scanForCircumvention } from '../utils/antiFraudGuard';
 import { LiveClassroomModal } from './LiveClassroomModal';
+import { CommunicationsHubModal } from './CommunicationsHubModal';
 import { getOrCreateTrustCertificate, SAMPLE_TRUST_CERTIFICATES, TRUST_TIERS_CONFIG } from '../data/trustCertificatesData';
 import { Language, translations } from '../translations';
 
@@ -92,6 +94,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'overview' | 'courses' | 'users' | 'finance' | 'disputes' | 'anti_fraud' | 'live_monitor'>('overview');
   const [monitorLiveCourse, setMonitorLiveCourse] = useState<Course | null>(null);
+  const [showCommsHub, setShowCommsHub] = useState(false);
   const [enrollmentDecisions, setEnrollmentDecisions] = useState<Record<string, 'pending_admin_approval' | 'approved' | 'rejected'>>({});
   const [fraudTestInput, setFraudTestInput] = useState('تواصل معي على واتساب 0612345678 لتحويل المبلغ مباشرة لحسابي الشخصي');
   const [fraudAlerts, setFraudAlerts] = useState<FraudAlert[]>([
@@ -482,6 +485,15 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           >
             <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
             <span>مراقبة القاعات الحية (صوت وصورة)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowCommsHub(true)}
+            className="px-3.5 py-2 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer bg-slate-900 text-cyan-300 hover:bg-cyan-950/60 border border-cyan-700/40"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            <span>مركز التواصل (الإدارة ↔ المكوّنين)</span>
           </button>
         </div>
 
@@ -1729,6 +1741,14 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
           viewerName="مراقب جودة الإدارة (Admin)"
         />
       )}
+
+      {/* Official Admin-Instructor & Student Communications Hub */}
+      <CommunicationsHubModal
+        isOpen={showCommsHub}
+        onClose={() => setShowCommsHub(false)}
+        userRole="admin"
+        userName="إدارة منصة BeInSkills"
+      />
     </div>
   );
 };

@@ -14,6 +14,7 @@ import {
   ArrowLeft
 } from 'lucide-react';
 import { Course } from '../types';
+import { AcademicCertificateModal } from './AcademicCertificateModal';
 
 interface AIExamRoomModalProps {
   isOpen: boolean;
@@ -109,6 +110,7 @@ export const AIExamRoomModal: React.FC<AIExamRoomModalProps> = ({
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [timeLeftSeconds, setTimeLeftSeconds] = useState(20 * 60); // 20 minutes
   const [tabSwitchWarnings, setTabSwitchWarnings] = useState(0);
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
 
   const questions = useMemo(
     () => (course ? generateAISyllabusQCM(course.title) : []),
@@ -400,7 +402,17 @@ export const AIExamRoomModal: React.FC<AIExamRoomModalProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                {isPassed && (
+                  <button
+                    type="button"
+                    onClick={() => setShowCertificateModal(true)}
+                    className="px-6 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-emerald-500 hover:opacity-95 text-slate-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shadow-lg"
+                  >
+                    <Award className="w-4 h-4" />
+                    <span>عرض الشهادة الأكاديمية بالتوقيع الإلكتروني المزدوج</span>
+                  </button>
+                )}
                 {!isPassed && (
                   <button
                     type="button"
@@ -424,6 +436,17 @@ export const AIExamRoomModal: React.FC<AIExamRoomModalProps> = ({
 
         </div>
       </div>
+
+      {/* Academic Certificate with Dual Electronic Signatures */}
+      <AcademicCertificateModal
+        isOpen={showCertificateModal}
+        onClose={() => setShowCertificateModal(false)}
+        course={course}
+        studentName="المتدرب المعتمد"
+        qcmPercentage={qcmPercentage}
+        attendancePercentage={studentAttendanceRate}
+        finalWeightedScore={finalWeightedScore}
+      />
     </div>
   );
 };
