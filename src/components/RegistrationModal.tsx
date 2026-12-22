@@ -92,6 +92,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const [trainerIdUploaded, setTrainerIdUploaded] = useState(false);
   const [trainerCvUploaded, setTrainerCvUploaded] = useState(false);
   const [trainerDegreeUploaded, setTrainerDegreeUploaded] = useState(false);
+  const [trainerSyllabusFileName, setTrainerSyllabusFileName] = useState('');
 
   // --- Learner Form State ---
   const [learnerName, setLearnerName] = useState('');
@@ -484,7 +485,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                       <span>الوثائق المطلوبة للتحقق والاعتماد (KYC Verification):</span>
                     </span>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                       {/* Doc 1: ID Card */}
                       <div 
                         onClick={() => setTrainerIdUploaded(!trainerIdUploaded)}
@@ -526,6 +527,27 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                         <div className="font-bold text-[11px]">شهادات الدبلوم أو TOT</div>
                         <div className="text-[9px] mt-0.5">{trainerDegreeUploaded ? '✓ تم الرفع' : 'اضغط للرفع'}</div>
                       </div>
+
+                      {/* Doc 4: Syllabus PDF (AI QCM Exam Source) */}
+                      <label
+                        className={`p-3 rounded-xl border text-center cursor-pointer transition-all block ${
+                          trainerSyllabusFileName
+                            ? 'bg-cyan-950/60 border-cyan-400 text-cyan-200'
+                            : 'bg-slate-950 border-cyan-800/50 text-cyan-300 hover:border-cyan-500'
+                        }`}
+                      >
+                        <input
+                          type="file"
+                          accept=".pdf"
+                          className="hidden"
+                          onChange={(e) => setTrainerSyllabusFileName(e.target.files?.[0]?.name || '')}
+                        />
+                        <FileText className="w-4 h-4 mx-auto mb-1 text-cyan-400" />
+                        <div className="font-bold text-[11px]">ملف السيلابوس (Syllabus PDF)</div>
+                        <div className="text-[9px] mt-0.5 truncate">
+                          {trainerSyllabusFileName ? `✓ ${trainerSyllabusFileName}` : 'مرجع الامتحان الآلي AI QCM (PDF)'}
+                        </div>
+                      </label>
                     </div>
                   </div>
 
