@@ -24,7 +24,12 @@ export const UserGuidesModal: React.FC<UserGuidesModalProps> = ({ isOpen, onClos
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[78] flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[78] flex items-center justify-center p-2 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in"
+    >
       <div className="relative w-full max-w-4xl max-h-[92vh] bg-slate-900 border border-slate-700/80 rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         
         {/* Header */}
@@ -168,6 +173,16 @@ export const UserGuidesModal: React.FC<UserGuidesModalProps> = ({ isOpen, onClos
               </div>
             </>
           )}
+        </div>
+
+        <div className="p-3 sm:px-6 bg-slate-950 border-t border-slate-800 flex justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer"
+          >
+            إغلاق والعودة للمنصة
+          </button>
         </div>
       </div>
     </div>

@@ -80,7 +80,12 @@ export const CertificateVerifyModal: React.FC<CertificateVerifyModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[78] flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-[78] flex items-center justify-center p-3 sm:p-4 bg-slate-950/90 backdrop-blur-md animate-in fade-in"
+    >
       <div className="relative w-full max-w-2xl bg-slate-900 border border-emerald-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}
@@ -216,6 +221,16 @@ export const CertificateVerifyModal: React.FC<CertificateVerifyModalProps> = ({
               </p>
             </div>
           )}
+
+          <div className="pt-2 flex justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold cursor-pointer"
+            >
+              إغلاق والعودة للمنصة
+            </button>
+          </div>
         </div>
       </div>
     </div>

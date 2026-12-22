@@ -78,6 +78,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-[#0F172A]/95 backdrop-blur-md border-b border-slate-800/80 transition-all font-['Alexandria']">
       
       {/* Unified Single-Row Navigation Bar */}
@@ -402,7 +403,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       )}
 
-      {/* Public Certificate Verification Modal */}
+    </header>
+
+      {/* Public Certificate Verification Modal (Outside sticky header so fixed inset-0 covers full viewport) */}
       <CertificateVerifyModal
         isOpen={showCertVerify}
         onClose={() => setShowCertVerify(false)}
@@ -413,7 +416,6 @@ export const Header: React.FC<HeaderProps> = ({
         isOpen={showUserGuides}
         onClose={() => setShowUserGuides(false)}
       />
-
-    </header>
+    </>
   );
 };
