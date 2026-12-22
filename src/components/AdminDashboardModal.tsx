@@ -50,6 +50,7 @@ import {
 import { scanForCircumvention } from '../utils/antiFraudGuard';
 import { LiveClassroomModal } from './LiveClassroomModal';
 import { CommunicationsHubModal } from './CommunicationsHubModal';
+import { updateEnrollmentDecisionInFirestore } from '../services/firestoreSync';
 import { getOrCreateTrustCertificate, SAMPLE_TRUST_CERTIFICATES, TRUST_TIERS_CONFIG } from '../data/trustCertificatesData';
 import { Language, translations } from '../translations';
 
@@ -766,6 +767,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     <button
                                       onClick={() => {
                                         setEnrollmentDecisions((prev) => ({ ...prev, [tx.id]: 'approved' }));
+                                        updateEnrollmentDecisionInFirestore(tx.id, 'approved');
                                         showNotification(`تمت الموافقة على وصل الأداء وتفعيل تسجيل الطالب "${tx.payerName}" رسمياً ✓`);
                                       }}
                                       className="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold cursor-pointer"
@@ -775,6 +777,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                                     <button
                                       onClick={() => {
                                         setEnrollmentDecisions((prev) => ({ ...prev, [tx.id]: 'rejected' }));
+                                        updateEnrollmentDecisionInFirestore(tx.id, 'rejected');
                                         showNotification(`تم رفض طلب تسجيل "${tx.payerName}" لعدم مطابقة الوصل`);
                                       }}
                                       className="px-2 py-1 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-[10px] font-bold cursor-pointer"

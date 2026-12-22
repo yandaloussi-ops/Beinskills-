@@ -11,13 +11,18 @@ import {
   Layers, 
   UserPlus, 
   Building2, 
-  ChevronDown
+  ChevronDown,
+  ShieldCheck,
+  BookOpen
 } from 'lucide-react';
 import { UserProfile, ActiveViewRole, UserAccount } from '../types';
 import { RegistrationRole } from './RegistrationModal';
 import { Language, translations } from '../translations';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { BrandLogo } from './BrandLogo';
+import { CertificateVerifyModal } from './CertificateVerifyModal';
+import { UserGuidesModal } from './UserGuidesModal';
+import { NotificationsCenter } from './NotificationsCenter';
 
 interface HeaderProps {
   userProfile: UserProfile;
@@ -59,6 +64,8 @@ export const Header: React.FC<HeaderProps> = ({
   onLanguageChange,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showCertVerify, setShowCertVerify] = useState(false);
+  const [showUserGuides, setShowUserGuides] = useState(false);
   const [regDropdownOpen, setRegDropdownOpen] = useState(false);
 
   const t = translations[currentLang];
@@ -132,6 +139,28 @@ export const Header: React.FC<HeaderProps> = ({
               <Layers className="w-3.5 h-3.5 text-[#06B6D4]" />
               <span>دليل التخصصات</span>
             </button>
+
+            {/* Public Certificate Verification */}
+            <button
+              type="button"
+              onClick={() => setShowCertVerify(true)}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-emerald-300 hover:bg-emerald-950/50 transition-all border border-emerald-800/50 cursor-pointer"
+            >
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>التحقق من شهادة</span>
+            </button>
+
+            {/* User Guides (Student & Instructor) */}
+            <button
+              type="button"
+              onClick={() => setShowUserGuides(true)}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-cyan-300 hover:bg-cyan-950/50 transition-all border border-cyan-800/50 cursor-pointer"
+            >
+              <BookOpen className="w-3.5 h-3.5" />
+              <span>دليل الاستعمال</span>
+            </button>
+
+            <NotificationsCenter />
 
             {/* 3. دليل المكوّنين والمراكز Instructors Directory */}
             <button
@@ -372,6 +401,18 @@ export const Header: React.FC<HeaderProps> = ({
 
         </div>
       )}
+
+      {/* Public Certificate Verification Modal */}
+      <CertificateVerifyModal
+        isOpen={showCertVerify}
+        onClose={() => setShowCertVerify(false)}
+      />
+
+      {/* Official User Guides Modal (Student & Instructor) */}
+      <UserGuidesModal
+        isOpen={showUserGuides}
+        onClose={() => setShowUserGuides(false)}
+      />
 
     </header>
   );

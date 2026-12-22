@@ -25,6 +25,7 @@ import {
   LogIn
 } from 'lucide-react';
 import { Course, PaymentType, UserProfile, Transaction } from '../types';
+import { saveTransactionToFirestore } from '../services/firestoreSync';
 
 interface CheckoutModalProps {
   course: Course | null;
@@ -139,6 +140,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
         date: new Date().toISOString().replace('T', ' ').slice(0, 16),
       };
 
+      saveTransactionToFirestore(newTx);
       onPaymentSuccess(newTx, newBalance);
       setIsProcessing(false);
       setIsDone(true);
