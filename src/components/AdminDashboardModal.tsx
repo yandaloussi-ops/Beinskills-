@@ -1064,7 +1064,7 @@ export const AdminDashboardModal: React.FC<AdminDashboardModalProps> = ({
                         className="w-full bg-slate-900 text-xs text-white p-2.5 rounded-xl border border-slate-700 outline-none"
                       >
                         <option value="remote">عن بعد (Online)</option>
-                        <option value="in-person">حضوري (In-Person)</option>
+                        <option value="remote">عن بُعد تفاعلي مدمج (100% Online)</option>
                       </select>
                     </div>
                     <div>

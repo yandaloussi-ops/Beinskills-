@@ -447,9 +447,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                         onChange={(e) => setTrainerMode(e.target.value as any)}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-[#06B6D4]"
                       >
-                        <option value="both">حضوري وعن بُعد (Live / In-Person)</option>
+                        <option value="remote">عن بُعد مدمج عبر قاعة المنصة (100% Online)</option>
                         <option value="remote">عن بُعد فقط (تفاعلي عبر الويب)</option>
-                        <option value="in-person">حضوري بالقاعات فقط</option>
+                        <option value="remote">عن بُعد تفاعلي (Live Online)</option>
                       </select>
                     </div>
 
@@ -802,9 +802,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                         onChange={(e) => setLearnerMode(e.target.value as any)}
                         className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-emerald-500"
                       >
-                        <option value="any">لا فرق (حضوري أو عن بعد)</option>
+                        <option value="remote">عن بُعد مدمج عبر قاعة المنصة (100% Online)</option>
                         <option value="remote">عن بعد تفاعلي (Online Live)</option>
-                        <option value="in-person">حضوري في مدينتي</option>
+                        <option value="remote">عن بُعد تفاعلي مباشر</option>
                       </select>
                     </div>
                   </div>

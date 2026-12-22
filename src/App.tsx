@@ -781,39 +781,14 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Remote / In-Person Mode Switcher */}
-                  <div className="flex items-center bg-slate-900/90 p-1 rounded-2xl border border-slate-800 self-start md:self-auto">
+                  {/* 100% Remote Online Mode Indicator */}
+                  <div className="flex items-center bg-slate-900/90 p-1 rounded-2xl border border-cyan-800/50 self-start md:self-auto">
                     <button
                       onClick={() => setSelectedMode('all')}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        selectedMode === 'all'
-                          ? 'bg-slate-800 text-white shadow-sm'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      {t.mode_all} ({courses.length})
-                    </button>
-                    <button
-                      onClick={() => setSelectedMode('remote')}
-                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        selectedMode === 'remote'
-                          ? 'bg-[#06B6D4] text-slate-950 shadow-sm'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#06B6D4] text-slate-950 shadow-sm cursor-pointer"
                     >
                       <Video className="w-3.5 h-3.5" />
-                      <span>{t.mode_remote}</span>
-                    </button>
-                    <button
-                      onClick={() => setSelectedMode('in-person')}
-                      className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        selectedMode === 'in-person'
-                          ? 'bg-[#7C3AED] text-white shadow-sm'
-                          : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      <MapPin className="w-3.5 h-3.5" />
-                      <span>{t.mode_in_person}</span>
+                      <span>{t.mode_remote} • 100% ({courses.length})</span>
                     </button>
                   </div>
                 </div>

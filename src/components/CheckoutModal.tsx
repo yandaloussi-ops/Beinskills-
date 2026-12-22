@@ -275,7 +275,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                   <div>
                     <h4 className="text-xs font-bold text-white max-w-sm truncate">{course.title}</h4>
                     <span className="text-[11px] text-slate-400">
-                      المكوّن: {course.instructor.name} • {course.mode === 'remote' ? 'عن بعد' : 'حضوري'}
+                      المكوّن: {course.instructor.name} • عن بُعد (100% Online)
                     </span>
                   </div>
                 </div>
@@ -390,7 +390,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         {course.description}
                       </p>
                       <ul className="list-disc list-inside text-[11px] text-slate-300 space-y-1 pt-1">
-                        <li>التتبع الحضوري أو عن بعد عبر نظام الحضور الذكي (QR / PIN) مع إلزامية حضور 80% على الأقل.</li>
+                        <li>التتبع المباشر عن بُعد عبر قاعة المنصة المدمجة مع اختبار اليقظة وإلزامية حضور 80% على الأقل.</li>
                         <li>نظام التقويم ثلاثي الأبعاد المعتمد (تقييم المكوّن 40% • المحتوى 40% • اللوجستيك 20%).</li>
                         <li>إصدار شهادة وشارة رقمية موثقة ومؤرخة تلقائياً في جواز مهاراتك (Skills Passport) بعد استيفاء الشروط.</li>
                       </ul>

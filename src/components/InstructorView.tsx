@@ -1041,7 +1041,7 @@ export const InstructorView: React.FC<InstructorViewProps> = ({
                     className="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-slate-100 outline-none focus:border-[#06B6D4]"
                   >
                     <option value="remote">عن بُعد تفاعلي (Online Live)</option>
-                    <option value="in-person">حضوري بقاعة تدريبية (In-Person)</option>
+                    <option value="remote">عن بُعد تفاعلي مدمج (100% Online)</option>
                   </select>
                 </div>
 
